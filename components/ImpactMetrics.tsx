@@ -1,0 +1,97 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { summarizeImpact } from "@/lib/impact";
+import { formatWhen } from "@/lib/format";
+import { INTENT_LABELS, STATUS_LABELS } from "@/lib/labels";
+import { getOutreach } from "@/lib/storage";
+import type { Intent, OutreachItem } from "@/lib/types";
+
+export function ImpactMetrics() {
+  const [items, setItems] = useState<OutreachItem[] | null>(null);
+
+  useEffect(() => {
+    setItems(getOutreach());
+  }, []);
+
+  if (!items) {
+    return (
+      <p className="row">
+        <span className="mint-dot" /> Loading
+      </p>
+    );
+  }
+
+  const impact = summarizeImpact(items);
+  const maxSent = Math.max(1, ...impact.intentions.map((item) => item.sent));
+
+  return (
+    <div className="stack">
+      <div>
+        <p className="eyebrow">Impact</p>
+        <h1>What got a reply</h1>
+        <p className="lede">Counted on this device from the messages you marked sent or replied.</p>
+      </div>
+      <div className="hairline metrics">
+        <article className="metric">
+          <p className="meta">Messages sent</p>
+          <p className="metric-num">{impact.sent}</p>
+        </article>
+        <article className="metric">
+          <p className="meta">Replies</p>
+          <p className="metric-num">{impact.replies}</p>
+        </article>
+        <article className="metric">
+          <p className="meta">Reply rate</p>
+          <p className="metric-num">{impact.replyRate}%</p>
+        </article>
+      </div>
+      <section>
+        <h2>Intentions in motion</h2>
+        {impact.intentions.length === 0 ? (
+          <p className="notice">Send a message and mark what happens. Impact is counted on this device.</p>
+        ) : (
+          <div className="cloud" aria-label="Intentions">
+            {impact.intentions.map((item) => (
+              <span key={item.intent} style={{ fontSize: `${0.95 + (item.sent / maxSent) * 0.9}rem` }}>
+                {INTENT_LABELS[item.intent as Intent] ?? item.intent} · {item.replies} replies
+              </span>
+            ))}
+          </div>
+        )}
+      </section>
+      {impact.variants.length > 0 ? (
+        <section>
+          <h3>Variants that were sent</h3>
+          <ul>
+            {impact.variants.map((item) => (
+              <li key={item.variant}>
+                {item.variant}: {item.replies} replies from {item.sent} sent
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+      <section>
+        <h2>Log</h2>
+        <div className="timeline">
+          {impact.log.map((item) => {
+            const last = item.events[item.events.length - 1];
+            return (
+              <div className="tl-row" key={item.id}>
+                <div className="tl-label">{last ? formatWhen(last.at) : ""}</div>
+                <div className="tl-rail">
+                  <div className="tl-node" />
+                </div>
+                <div>
+                  <p className="row-title">{item.title}</p>
+                  <p className="meta">{STATUS_LABELS[item.status]}</p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+    </div>
+  );
+}
