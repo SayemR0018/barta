@@ -68,7 +68,7 @@ describe("daily limits", () => {
       globalCap: 1,
     });
     expect(second.ok).toBe(false);
-    if (!second.ok) expect(second.error).toBe("BARTA is resting for today. Please come back tomorrow");
+    if (!second.ok) expect(second.error).toBe("BartaFlow is resting for today. Please come back tomorrow");
     const usage = await peekUsage(store, { plan: "free", visitorId: "one", now });
     expect(usage.remaining).toBe(4);
   });

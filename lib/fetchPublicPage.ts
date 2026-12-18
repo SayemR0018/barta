@@ -156,7 +156,7 @@ export async function fetchPublicPage(
         signal: AbortSignal.timeout(5000),
         headers: {
           accept: "text/html,text/plain;q=0.9",
-          "user-agent": "BARTA/1.0 (single public page)",
+          "user-agent": "BartaFlow/1.0 (single public page)",
         },
       });
     } catch {

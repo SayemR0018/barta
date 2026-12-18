@@ -21,8 +21,8 @@ const geistMono = localFont({
 const site = process.env.NEXT_PUBLIC_SITE_URL;
 
 export const metadata: Metadata = {
-  title: { default: "BARTA", template: "%s · BARTA" },
-  description: "Turn one plain sentence into the exact outreach message to send. Nothing is sent for you.",
+  title: { default: "BartaFlow", template: "%s · BartaFlow" },
+  description: "Turn one plain sentence into the outreach message you send yourself. Nothing is sent for you.",
   metadataBase: site ? new URL(site) : undefined,
 };
 

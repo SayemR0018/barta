@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { summarizeImpact } from "@/lib/impact";
 import { formatWhen } from "@/lib/format";
@@ -27,11 +28,11 @@ export function ImpactMetrics() {
 
   return (
     <div className="stack">
-      <div>
+      <header className="split-head">
         <p className="eyebrow">Impact</p>
         <h1>What got a reply</h1>
         <p className="lede">Counted on this device from the messages you marked sent or replied.</p>
-      </div>
+      </header>
       <div className="hairline metrics">
         <article className="metric">
           <p className="meta">Messages sent</p>
@@ -46,7 +47,7 @@ export function ImpactMetrics() {
           <p className="metric-num">{impact.replyRate}%</p>
         </article>
       </div>
-      <section>
+      <section className="block stack">
         <h2>Intentions in motion</h2>
         {impact.intentions.length === 0 ? (
           <p className="notice">Send a message and mark what happens. Impact is counted on this device.</p>
@@ -61,7 +62,7 @@ export function ImpactMetrics() {
         )}
       </section>
       {impact.variants.length > 0 ? (
-        <section>
+        <section className="block stack">
           <h3>Variants that were sent</h3>
           <ul>
             {impact.variants.map((item) => (
@@ -72,7 +73,7 @@ export function ImpactMetrics() {
           </ul>
         </section>
       ) : null}
-      <section>
+      <section className="block stack">
         <h2>Log</h2>
         <div className="timeline">
           {impact.log.map((item) => {
@@ -83,9 +84,12 @@ export function ImpactMetrics() {
                 <div className="tl-rail">
                   <div className="tl-node" />
                 </div>
-                <div>
+                <div className="stack">
                   <p className="row-title">{item.title}</p>
                   <p className="meta">{STATUS_LABELS[item.status]}</p>
+                  <Link className="link-chip" href={`/result/${item.resultId}`}>
+                    <span aria-hidden="true">↗</span> Open message
+                  </Link>
                 </div>
               </div>
             );

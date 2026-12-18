@@ -7,6 +7,7 @@ import { asRefused, CvTextSchema, parseCv } from "@/lib/schemas";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 async function extractPdf(file: File): Promise<string> {
   if (file.size > PDF_LIMIT) {

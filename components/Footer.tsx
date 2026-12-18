@@ -4,7 +4,7 @@ export function Footer() {
   return (
     <footer className="site-footer">
       <div className="wrap footer-inner">
-        <p>Saved on this device only. Export a backup to move it.</p>
+        <p>BartaFlow keeps drafts on this device only. Export a backup to move them.</p>
         <Link href="/privacy">Privacy</Link>
       </div>
     </footer>

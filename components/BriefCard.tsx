@@ -21,7 +21,7 @@ export function BriefCard({
   onWrite: () => void;
 }) {
   return (
-    <section className="card card-feature" aria-label="Ready for your review">
+    <section className="card card-feature card-accent" aria-label="Ready for your review">
       <span className="pill">
         <i />
         Ready for your review

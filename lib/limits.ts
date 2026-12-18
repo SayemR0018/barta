@@ -132,7 +132,7 @@ export async function consumeGeneration(
     await store.decr(idKey);
     return {
       ok: false,
-      error: "BARTA is resting for today. Please come back tomorrow",
+      error: "BartaFlow is resting for today. Please come back tomorrow",
       resetsAt,
     };
   }

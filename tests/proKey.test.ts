@@ -23,7 +23,9 @@ describe("pro keys", () => {
 
   it("rejects a tampered signature", () => {
     const key = sign({ id: "alpha", plan: "pro", exp: Math.floor(Date.now() / 1000) + 3600 });
-    const flipped = `${key.slice(0, -1)}${key.endsWith("a") ? "b" : "a"}`;
+    const dot = key.lastIndexOf(".");
+    const signature = key.slice(dot + 1);
+    const flipped = `${key.slice(0, dot + 1)}${signature[0] === "A" ? "B" : "A"}${signature.slice(1)}`;
     expect(verify(flipped)).toMatchObject({ ok: false, reason: "That key is not valid." });
   });
 

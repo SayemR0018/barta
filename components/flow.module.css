@@ -1,0 +1,126 @@
+.layout {
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  gap: 28px;
+  align-items: start;
+}
+
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.step,
+.stepOn {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 12px;
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  padding: 16px 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.stepTitle {
+  display: block;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.stepDetail {
+  display: block;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.stepOn .stepTitle { color: var(--brand-text); }
+
+.node {
+  width: 14px;
+  height: 14px;
+  margin-top: 4px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  justify-self: center;
+}
+
+.stepOn .node {
+  border-color: var(--brand-text);
+  background: var(--brand);
+  outline: 3px solid var(--brand-soft);
+}
+
+.paper {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 22px;
+  min-height: 280px;
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+  animation: flow-in 420ms ease;
+}
+
+.sheet p { margin: 0; }
+
+.sheet em {
+  font-style: normal;
+  color: var(--brand-text);
+  font-weight: 600;
+}
+
+.typed { color: var(--ink); }
+
+.caret {
+  display: inline-block;
+  width: 1px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: var(--brand-text);
+  animation: flow-caret 1s steps(1) infinite;
+}
+
+.subject {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.note {
+  margin-top: 18px;
+  color: var(--faint);
+  font-size: 0.92rem;
+}
+
+@keyframes flow-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes flow-caret {
+  0%, 45% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+@media (max-width: 800px) {
+  .layout { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet, .caret { animation: none; }
+}

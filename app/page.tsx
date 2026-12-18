@@ -1,4 +1,5 @@
 import { Composer } from "@/components/Composer";
+import { FlowDemo } from "@/components/FlowDemo";
 import { TrustStrip } from "@/components/TrustStrip";
 
 export default async function Home({
@@ -12,15 +13,55 @@ export default async function Home({
     <main>
       <section className="hero">
         <div className="wrap">
-          <p className="eyebrow">BARTA · বার্তা</p>
+          <p className="eyebrow">BartaFlow · বার্তা</p>
           <h1>One sentence. The message to send.</h1>
           <p className="lede">
-            Tell BARTA who you want to reach, and why. It clarifies, writes, and stops. You edit every word and send it yourself.
+            Tell BartaFlow who you want to reach, and why. It asks only what is missing, shows the brief, and writes a draft. You edit every word and send it yourself.
           </p>
           <Composer initialPrompt={prompt} />
         </div>
       </section>
       <TrustStrip />
+      <section className="section">
+        <div className="wrap">
+          <header className="split-head">
+            <p className="eyebrow">How a message is made</p>
+            <h2>Four quiet steps. Then it stops.</h2>
+            <p className="lede">
+              A sentence becomes a question, then a brief you can correct, then one message. BartaFlow never opens your mail and never sends.
+            </p>
+          </header>
+          <FlowDemo />
+        </div>
+      </section>
+      <section className="section">
+        <div className="wrap">
+          <header className="split-head">
+            <p className="eyebrow">What stays with you</p>
+            <h2>The draft lives in this browser.</h2>
+            <p className="lede">
+              Free writes with placeholders. Pro, with a key you paste, can use a receiver profile for that one draft and then drop it.
+            </p>
+          </header>
+          <div className="hairline metrics">
+            <article className="metric">
+              <p className="meta">Free</p>
+              <h3>Placeholders</h3>
+              <p className="muted">One message, a fill list, and five generations a day. No receiver profile.</p>
+            </article>
+            <article className="metric">
+              <p className="meta">Pro</p>
+              <h3>A real name</h3>
+              <p className="muted">Three variants, subjects, follow-ups, and a short note on why the draft works.</p>
+            </article>
+            <article className="metric">
+              <p className="meta">After you send</p>
+              <h3>Your tracker</h3>
+              <p className="muted">Mark sent or replied yourself. Impact counts only what this device recorded.</p>
+            </article>
+          </div>
+        </div>
+      </section>
     </main>
   );
 }

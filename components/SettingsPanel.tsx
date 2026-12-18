@@ -26,11 +26,11 @@ export function SettingsPanel() {
 
   return (
     <div className="stack">
-      <div>
+      <header className="split-head">
         <p className="eyebrow">Settings</p>
         <h1>Your data lives in this browser</h1>
         <p className="lede">CV is never stored. Receiver text is kept only when you tick “Save this contact”.</p>
-      </div>
+      </header>
       <AboutYouCard usage={usage} onDone={() => setMessage("Sender profile saved on this device.")} />
       <section className="card stack">
         <h3>Pro key</h3>

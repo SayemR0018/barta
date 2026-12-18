@@ -70,7 +70,7 @@ export function withApi(route: string, handler: (request: Request) => Promise<Re
     try {
       if (!originAllowed(request)) {
         logRequest({ route, status: 403, ms: Date.now() - started });
-        return json({ error: "This request did not come from BARTA." }, 403);
+        return json({ error: "This request did not come from BartaFlow." }, 403);
       }
       const response = await handler(request);
       logRequest({ route, status: response.status, ms: Date.now() - started });

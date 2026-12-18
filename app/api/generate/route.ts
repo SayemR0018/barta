@@ -8,6 +8,7 @@ import { asRefused, GenerateRequestSchema, parseGenerate } from "@/lib/schemas";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 export const POST = withApi("/api/generate", async (request) => {
   await guardBurst(request, 10);

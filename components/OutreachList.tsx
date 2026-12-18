@@ -69,13 +69,11 @@ export function OutreachList() {
 
   return (
     <div className="stack">
-      <div className="spread">
-        <div>
-          <p className="eyebrow">Outreach</p>
-          <h1>Saved on this device only</h1>
-        </div>
-      </div>
-      <p className="lede">Export a backup to move it. Only you can mark a message sent or replied.</p>
+      <header className="split-head">
+        <p className="eyebrow">Outreach</p>
+        <h1>Saved on this device only</h1>
+        <p className="lede">Export a backup to move it. Only you can mark a message sent or replied.</p>
+      </header>
       <div className="seg" role="tablist" aria-label="Outreach status">
         {TABS.map((item) => (
           <button key={item} type="button" aria-pressed={tab === item} onClick={() => setTab(item)}>
@@ -123,7 +121,7 @@ export function OutreachList() {
                           </div>
                           <div>
                             <Link className="link-chip" href={`/result/${item.resultId}`}>
-                              ↗ {event.kind}
+                              <span aria-hidden="true">↗</span> {event.kind}
                             </Link>
                           </div>
                         </div>

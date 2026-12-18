@@ -7,7 +7,7 @@ const CELLS = [
 
 export function TrustStrip() {
   return (
-    <section className="strip" aria-label="How BARTA handles your message">
+    <section className="strip" aria-label="How BartaFlow handles your message">
       {CELLS.map(([title, body]) => (
         <article key={title}>
           <i />

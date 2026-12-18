@@ -54,7 +54,7 @@ export function ResultView({ id }: { id: string }) {
     return (
       <section className="card">
         <h2>This message was saved on another device or cleared</h2>
-        <p className="muted">BARTA keeps drafts in this browser only.</p>
+        <p className="muted">BartaFlow keeps drafts in this browser only.</p>
         <Link className="btn btn-primary" href="/" style={{ marginTop: 16 }}>
           Back home
         </Link>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Logo } from "@/components/Logo";
 import { getJson } from "@/lib/clientApi";
 import type { Usage } from "@/lib/types";
 
@@ -39,8 +40,11 @@ export function Header() {
   return (
     <header className="site-header">
       <div className="wrap header-inner">
-        <Link href="/" className="logo">
-          BARTA
+        <Link href="/" className="logo" aria-label="BartaFlow home">
+          <Logo />
+          <span>
+            Barta<span className="logo-flow">Flow</span>
+          </span>
         </Link>
         <nav className="nav" aria-label="Primary">
           {LINKS.map(([href, label]) => (

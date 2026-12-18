@@ -64,7 +64,7 @@ describe("model schemas", () => {
   });
 
   it("keeps the prompt text from the spec", () => {
-    expect(CLARIFY_SYSTEM.startsWith("You are the quiet assistant inside BARTA.")).toBe(true);
+    expect(CLARIFY_SYSTEM.startsWith("You are the quiet assistant inside BartaFlow.")).toBe(true);
     expect(CLARIFY_SYSTEM).toContain('In free mode "hooks" must be an empty array.');
     expect(GENERATE_SHARED).toContain("You write outreach messages that a real person will send under their own name.");
     expect(GENERATE_FREE).toContain("MODE: FREE. You have no receiver profile.");

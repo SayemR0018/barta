@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { ClientError, postJson } from "@/lib/clientApi";
 import { saveProKey } from "@/lib/storage";
@@ -18,7 +19,6 @@ export function UnlockProDialog({
   const [key, setKey] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const buyUrl = process.env.NEXT_PUBLIC_BUY_URL || "";
   const price = process.env.NEXT_PUBLIC_PRO_PRICE_LABEL || "BDT 499 / month";
 
   useEffect(() => {
@@ -61,7 +61,7 @@ export function UnlockProDialog({
         <p className="eyebrow">Unlock Pro</p>
         <h2 id="unlock-title">Write to one real person.</h2>
         <p style={{ marginTop: 8 }}>
-          {price}. Paste a key from the owner. There is no checkout in the app.
+          {price}. Pay on the checkout page, or paste a key you already have.
         </p>
         <div className="stack" style={{ marginTop: 16, position: "relative" }}>
           <label className="field" htmlFor={inputId}>
@@ -83,11 +83,9 @@ export function UnlockProDialog({
             <button type="button" className="btn btn-ghost" onClick={onClose}>
               Close
             </button>
-            {buyUrl ? (
-              <a className="btn btn-ghost" href={buyUrl} target="_blank" rel="noreferrer">
-                Get a key
-              </a>
-            ) : null}
+            <Link className="btn btn-ghost" href="/checkout" onClick={onClose}>
+              Checkout
+            </Link>
           </div>
         </div>
       </div>

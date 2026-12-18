@@ -32,11 +32,11 @@ export function LibraryView() {
 
   return (
     <div className="stack">
-      <div>
+      <header className="split-head">
         <p className="eyebrow">Library</p>
         <h1>Messages on this device</h1>
         <p className="lede">Reuse one as the starting sentence for a new draft.</p>
-      </div>
+      </header>
       <label className="field">
         <span>Search</span>
         <input value={query} onChange={(event) => setQuery(event.target.value)} />
@@ -64,7 +64,7 @@ export function LibraryView() {
               <div className="row-meta">
                 <span className="meta">{INTENT_LABELS[item.brief.intent]}</span>
                 <Link className="link-chip" href={`/?prompt=${encodeURIComponent(item.rawPrompt)}`}>
-                  ↗ Reuse
+                  <span aria-hidden="true">↗</span> Reuse
                 </Link>
               </div>
             </li>

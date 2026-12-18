@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Fragment, useEffect, useState } from "react";
 import { UnlockProDialog } from "@/components/UnlockProDialog";
 import { getJson } from "@/lib/clientApi";
@@ -24,7 +25,6 @@ export function PricingView() {
   const [usage, setUsage] = useState<Usage | null>(null);
   const [unlock, setUnlock] = useState(false);
   const price = process.env.NEXT_PUBLIC_PRO_PRICE_LABEL || "BDT 499 / month";
-  const buyUrl = process.env.NEXT_PUBLIC_BUY_URL || "";
 
   useEffect(() => {
     getJson<Usage>("/api/usage").then(setUsage).catch(() => setUsage(null));
@@ -34,15 +34,13 @@ export function PricingView() {
 
   return (
     <div className="stack">
-      <div className="split-head">
-        <div>
-          <p className="eyebrow">Pricing</p>
-          <h1>Free to try. Pro when you have a name.</h1>
-        </div>
+      <header className="split-head">
+        <p className="eyebrow">Pricing</p>
+        <h1>Free to try. Pro when you have a name.</h1>
         <p className="lede">
-          {price}. Keys are shared by the owner. There is no account and no checkout here.
+          {price}. Pay with Stripe and a Pro key is saved on this device. There is still no account.
         </p>
-      </div>
+      </header>
       <div className="hairline compare">
         <div className="head"> </div>
         <div className="head">
@@ -63,18 +61,12 @@ export function PricingView() {
         <span className="watermark" aria-hidden="true">
           Pro
         </span>
-        <h2>Get a key</h2>
-        <p>{price}. Pay the owner directly, then paste the key here.</p>
+        <h2>Get Pro</h2>
+        <p>{price}. Checkout opens on Stripe. When it succeeds, the key is saved in this browser.</p>
         <div className="row" style={{ marginTop: 16, position: "relative" }}>
-          {buyUrl ? (
-            <a className="btn btn-brand" href={buyUrl} target="_blank" rel="noreferrer">
-              Get a key
-            </a>
-          ) : (
-            <button type="button" className="btn btn-brand" onClick={() => setUnlock(true)}>
-              Get a key
-            </button>
-          )}
+          <Link className="btn btn-brand" href="/checkout">
+            Continue to checkout <span className="arrow">→</span>
+          </Link>
           <button type="button" className="btn btn-ghost" onClick={() => setUnlock(true)}>
             Enter a key
           </button>
