@@ -21,13 +21,14 @@ const STEPS = [
   },
   {
     id: "clarify",
-    label: "A short question",
-    detail: "Only what is still missing. Never a chat.",
+    label: "One question at a time",
+    detail: "Only the fact that makes the ask specific.",
     kicker: "BartaFlow asks",
     sheet: (
       <>
-        <p className="meta">Clarify</p>
+        <p className="meta">Question 1 of 2</p>
         <p>What should the internship cover, and which months are you free?</p>
+        <p className={styles.answer}>The web product, from June to August.</p>
       </>
     ),
   },

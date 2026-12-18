@@ -16,7 +16,7 @@ export default async function Home({
           <p className="eyebrow">BartaFlow · বার্তা</p>
           <h1>One sentence. The message to send.</h1>
           <p className="lede">
-            Tell BartaFlow who you want to reach, and why. It asks only what is missing, shows the brief, and writes a draft. You edit every word and send it yourself.
+            Tell BartaFlow who you want to reach, and why. If the sentence is thin, it asks one specific question at a time, then shows the brief. You edit every word and send it yourself.
           </p>
           <Composer initialPrompt={prompt} />
         </div>
@@ -28,7 +28,7 @@ export default async function Home({
             <p className="eyebrow">How a message is made</p>
             <h2>Four quiet steps. Then it stops.</h2>
             <p className="lede">
-              A sentence becomes a question, then a brief you can correct, then one message. BartaFlow never opens your mail and never sends.
+              A thin sentence gets one question at a time. Each answer is a fact the draft is allowed to use. Then you correct the brief. BartaFlow never sends.
             </p>
           </header>
           <FlowDemo />

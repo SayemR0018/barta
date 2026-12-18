@@ -9,6 +9,17 @@ export function formatWhen(iso: string): string {
   });
 }
 
+export function formatClarification(questions: string[], answers: string[]): string {
+  const pairs = questions
+    .map((question, index) => {
+      const answer = answers[index]?.trim();
+      if (!answer) return "";
+      return `Q: ${question.trim()}\nA: ${answer}`;
+    })
+    .filter(Boolean);
+  return pairs.join("\n").slice(0, 2000);
+}
+
 export function limitCopy(message: string, resetsAt: string | undefined, plan: "free" | "pro"): string {
   if (message.startsWith("BartaFlow is resting")) return message;
   if (!resetsAt) return message;

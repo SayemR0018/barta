@@ -7,6 +7,7 @@ export function BriefCard({
   brief,
   editing,
   busy,
+  details,
   onEdit,
   onChange,
   onStartOver,
@@ -15,6 +16,7 @@ export function BriefCard({
   brief: Brief;
   editing: boolean;
   busy: boolean;
+  details?: { question: string; answer: string }[];
   onEdit: () => void;
   onChange: (brief: Brief) => void;
   onStartOver: () => void;
@@ -138,6 +140,18 @@ export function BriefCard({
           </div>
         ) : null}
         <p className="muted">Ask: {brief.ask}</p>
+        {details && details.length > 0 ? (
+          <div className="stack">
+            <p className="meta">Details you added</p>
+            {details.map((item) => (
+              <p key={item.question}>
+                <span className="faint">{item.question}</span>
+                <br />
+                {item.answer}
+              </p>
+            ))}
+          </div>
+        ) : null}
       </div>
       <div className="row" style={{ marginTop: 16 }}>
         <button type="button" className="btn btn-ghost" onClick={onEdit}>

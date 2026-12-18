@@ -86,7 +86,7 @@ export const GenerateRequestSchema = z.object({
   mode: z.enum(["free", "pro"]),
   path: z.enum(["ask", "offer"]),
   rawPrompt: z.string().trim().min(1).max(600),
-  clarificationAnswer: z.string().trim().max(600).optional(),
+  clarificationAnswer: z.string().trim().max(2000).optional(),
   brief: BriefSchema,
   channel: z.enum(["email", "linkedin", "whatsapp", "telegram"]),
   senderProfile: SenderSchema.optional(),
@@ -258,7 +258,7 @@ export const StoredResultSchema = z.object({
   followups: z.array(StoredFollowup).max(2),
   whyThisWorks: z.string().max(800),
   fillList: z.array(z.string().max(200)).max(6),
-  clarificationAnswer: z.string().max(600).optional(),
+  clarificationAnswer: z.string().max(2000).optional(),
 });
 
 export const StoredOutreachSchema = z.object({

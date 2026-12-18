@@ -12,7 +12,7 @@ import { UnlockProDialog } from "@/components/UnlockProDialog";
 import styles from "@/components/composer.module.css";
 import { ClientError, getJson, postJson } from "@/lib/clientApi";
 import { EXAMPLES } from "@/lib/examples";
-import { limitCopy } from "@/lib/format";
+import { formatClarification, limitCopy } from "@/lib/format";
 import { CHANNELS, CHANNEL_LABELS } from "@/lib/labels";
 import { liveParts } from "@/lib/liveLine";
 import { recordsFromGeneration } from "@/lib/persist";
@@ -42,7 +42,7 @@ export function Composer({ initialPrompt = "" }: { initialPrompt?: string }) {
   const [stage, setStage] = useState<"compose" | "clarify" | "review">("compose");
   const [questions, setQuestions] = useState<string[]>([]);
   const [brief, setBrief] = useState<Brief | null>(null);
-  const [answer, setAnswer] = useState("");
+  const [answers, setAnswers] = useState<string[]>([]);
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -108,8 +108,10 @@ export function Composer({ initialPrompt = "" }: { initialPrompt?: string }) {
       if (data.pageWarning) setError(data.pageWarning);
       if (data.needsClarification && data.questions.length > 0) {
         setQuestions(data.questions);
+        setAnswers(data.questions.map(() => ""));
         setStage("clarify");
       } else {
+        setAnswers([]);
         setStage("review");
       }
     } catch (caught) {
@@ -131,11 +133,12 @@ export function Composer({ initialPrompt = "" }: { initialPrompt?: string }) {
     setBusy(true);
     setError(null);
     try {
+      const clarificationAnswer = formatClarification(questions, answers);
       const data = await postJson<GenerateOutput & { pageWarning?: string }>("/api/generate", {
         mode,
         path,
         rawPrompt: raw.trim(),
-        clarificationAnswer: answer.trim() || undefined,
+        clarificationAnswer: clarificationAnswer || undefined,
         brief: nextBrief,
         channel: nextBrief.channel,
         senderProfile: senderPayload(),
@@ -148,7 +151,7 @@ export function Composer({ initialPrompt = "" }: { initialPrompt?: string }) {
         mode,
         brief: nextBrief,
         channel: nextBrief.channel,
-        clarificationAnswer: answer.trim() || undefined,
+        clarificationAnswer: formatClarification(questions, answers) || undefined,
         receiver: mode === "pro" ? receiver : undefined,
       });
       saveResult(records.result);
@@ -275,11 +278,12 @@ export function Composer({ initialPrompt = "" }: { initialPrompt?: string }) {
           <>
             <ClarifyCard
               questions={questions}
-              answer={answer}
+              answers={answers}
               busy={busy}
-              onAnswer={setAnswer}
-              onSubmit={toReview}
-              onSkip={toReview}
+              onAnswer={(index, value) =>
+                setAnswers((current) => current.map((item, itemIndex) => (itemIndex === index ? value : item)))
+              }
+              onDone={toReview}
             />
             {error ? <p className="error-line">{error}</p> : null}
           </>
@@ -290,12 +294,15 @@ export function Composer({ initialPrompt = "" }: { initialPrompt?: string }) {
               brief={brief}
               editing={editing}
               busy={busy}
+              details={questions
+                .map((question, index) => ({ question, answer: answers[index]?.trim() ?? "" }))
+                .filter((item) => item.answer)}
               onEdit={() => setEditing(true)}
               onChange={setBrief}
               onStartOver={() => {
                 setStage("compose");
                 setQuestions([]);
-                setAnswer("");
+                setAnswers([]);
                 setEditing(false);
                 setError(null);
               }}
