@@ -92,6 +92,10 @@ export function CheckoutView({ sessionId, cancelled }: { sessionId: string; canc
   return (
     <div className="stack">
       {cancelled ? <p className="notice">Checkout was cancelled. Nothing was charged.</p> : null}
+      {busy && sessionId ? <p className="notice">Confirming the payment.</p> : null}
+      {busy && !sessionId ? <p className="notice">Redirecting to Stripe.</p> : null}
+      {configured === null && !sessionId ? <p className="notice">Checking whether Stripe is connected.</p> : null}
+      {configured === false ? <p className="notice">Stripe is not connected on this server yet. You can still paste a key from Pricing if you already have one.</p> : null}
       {error ? <p className="error-line">{error}</p> : null}
       <div className="checkout-grid">
         <section className="card stack">
@@ -106,9 +110,7 @@ export function CheckoutView({ sessionId, cancelled }: { sessionId: string; canc
           <p className="faint">There is no account. The key lives in this browser, and you can export it from Settings.</p>
         </section>
         <section className="cta-invert">
-          <span className="watermark" aria-hidden="true">
-            Pro
-          </span>
+          <span className="watermark" aria-hidden="true" />
           <p className="eyebrow">Stripe</p>
           <h2>Pay, then write to a real person.</h2>
           <p>Card details are entered on Stripe. BartaFlow never sees the card number.</p>
@@ -122,9 +124,7 @@ export function CheckoutView({ sessionId, cancelled }: { sessionId: string; canc
             </Link>
           </div>
           {configured === false ? (
-            <p style={{ marginTop: 16, position: "relative" }}>
-              Stripe is not connected on this server yet. You can still paste a key from Pricing if you already have one.
-            </p>
+            <p style={{ marginTop: 16, position: "relative" }}>The pay button stays off until Stripe is connected.</p>
           ) : null}
         </section>
       </div>

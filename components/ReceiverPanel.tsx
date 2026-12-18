@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useState } from "react";
 import type { ReceiverInput, SavedReceiver } from "@/lib/types";
 
 function LockIcon() {
@@ -26,6 +26,7 @@ export function ReceiverPanel({
   onUnlock: () => void;
 }) {
   const base = useId();
+  const [open, setOpen] = useState(true);
   const fields = (
     <div className="stack">
       {!locked && saved.length > 0 ? (
@@ -126,15 +127,17 @@ export function ReceiverPanel({
   if (locked) {
     return (
       <section className="cta-invert" aria-label="Receiver profile">
-        <span className="watermark" aria-hidden="true">
-          Pro
-        </span>
+        <span className="watermark" aria-hidden="true" />
         <div className="lock-note">
           <LockIcon />
-          <p>These fields add their real name and one or two specific hooks. Free messages use placeholders instead.</p>
+          <p className="row-title">Write to a real person.</p>
         </div>
-        <div style={{ marginTop: 16, position: "relative" }}>{fields}</div>
-        <button type="button" className="btn btn-brand" style={{ marginTop: 16 }} onClick={onUnlock}>
+        <ul>
+          <li>Their name, role and company, used for one draft</li>
+          <li>Three variants, subjects and two follow-ups</li>
+          <li>A short note on why the draft works</li>
+        </ul>
+        <button type="button" className="btn btn-brand" style={{ marginTop: 16, position: "relative" }} onClick={onUnlock}>
           Unlock Pro
         </button>
       </section>
@@ -143,9 +146,18 @@ export function ReceiverPanel({
 
   return (
     <section className="card" aria-label="Receiver profile">
-      <p className="eyebrow">Receiver</p>
-      <h3>Who is this for?</h3>
-      <div style={{ marginTop: 14 }}>{fields}</div>
+      <button type="button" className="collapse-toggle" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
+        <span>
+          <span className="eyebrow">Receiver</span>
+          <span className="row-title">Who is this for?</span>
+        </span>
+        <span className="faint">{open ? "Hide" : "Show"}</span>
+      </button>
+      <div className={open ? "collapse open" : "collapse"}>
+        <div className="collapse-inner">
+          <div style={{ paddingTop: 14 }}>{fields}</div>
+        </div>
+      </div>
     </section>
   );
 }

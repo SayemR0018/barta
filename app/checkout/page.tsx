@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { CheckoutView } from "@/components/CheckoutView";
 
-export const metadata: Metadata = { title: "Checkout" };
+export const metadata: Metadata = { title: "Checkout", description: "Pay for BartaFlow Pro. The key is saved in this browser." };
 
 export default async function CheckoutPage({
   searchParams,

@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Privacy" };
+export const metadata: Metadata = {
+  title: "Privacy",
+  description: "Drafts stay in this browser. BartaFlow never sends a message, and there is no account.",
+};
 
 const SECTIONS: [string, string][] = [
   [
@@ -43,14 +46,16 @@ export default function PrivacyPage() {
           </header>
         </div>
       </section>
-      {SECTIONS.map(([title, body]) => (
-        <section className="section" key={title}>
-          <div className="wrap split-head">
-            <h2>{title}</h2>
-            <p className="lede">{body}</p>
-          </div>
-        </section>
-      ))}
+      <section className="section">
+        <div className="wrap measure stack">
+          {SECTIONS.map(([title, body]) => (
+            <article key={title} className="group">
+              <h2>{title}</h2>
+              <p className="lede">{body}</p>
+            </article>
+          ))}
+        </div>
+      </section>
     </main>
   );
 }

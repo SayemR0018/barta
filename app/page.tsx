@@ -15,9 +15,7 @@ export default async function Home({
         <div className="wrap">
           <p className="eyebrow">BartaFlow · বার্তা</p>
           <h1>One sentence. The message to send.</h1>
-          <p className="lede">
-            Tell BartaFlow who you want to reach, and why. If the sentence is thin, it asks one specific question at a time, then shows the brief. You edit every word and send it yourself.
-          </p>
+          <p className="lede">One sentence about who you want to reach, and why. You edit the message and send it yourself.</p>
           <Composer initialPrompt={prompt} />
         </div>
       </section>
@@ -32,34 +30,6 @@ export default async function Home({
             </p>
           </header>
           <FlowDemo />
-        </div>
-      </section>
-      <section className="section">
-        <div className="wrap">
-          <header className="split-head">
-            <p className="eyebrow">What stays with you</p>
-            <h2>The draft lives in this browser.</h2>
-            <p className="lede">
-              Free writes with placeholders. Pro, with a key you paste, can use a receiver profile for that one draft and then drop it.
-            </p>
-          </header>
-          <div className="hairline metrics">
-            <article className="metric">
-              <p className="meta">Free</p>
-              <h3>Placeholders</h3>
-              <p className="muted">One message, a fill list, and five generations a day. No receiver profile.</p>
-            </article>
-            <article className="metric">
-              <p className="meta">Pro</p>
-              <h3>A real name</h3>
-              <p className="muted">Three variants, subjects, follow-ups, and a short note on why the draft works.</p>
-            </article>
-            <article className="metric">
-              <p className="meta">After you send</p>
-              <h3>Your tracker</h3>
-              <p className="muted">Mark sent or replied yourself. Impact counts only what this device recorded.</p>
-            </article>
-          </div>
         </div>
       </section>
     </main>

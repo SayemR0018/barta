@@ -75,11 +75,14 @@ export function OutreachList() {
         <p className="lede">Export a backup to move it. Only you can mark a message sent or replied.</p>
       </header>
       <div className="seg" role="tablist" aria-label="Outreach status">
-        {TABS.map((item) => (
-          <button key={item} type="button" aria-pressed={tab === item} onClick={() => setTab(item)}>
-            {item}
-          </button>
-        ))}
+        {TABS.map((item) => {
+          const count = items.filter((entry) => visibleStatus(item, entry)).length;
+          return (
+            <button key={item} type="button" aria-pressed={tab === item} onClick={() => setTab(item)}>
+              {item} {count}
+            </button>
+          );
+        })}
       </div>
       {plan !== "pro" && items.length > 10 ? (
         <p className="notice">Free shows the last 10 items. Pro shows the full list on this device.</p>
@@ -87,7 +90,9 @@ export function OutreachList() {
       {error ? <p className="error-line">{error}</p> : null}
       {notice ? <p className="notice">{notice}</p> : null}
       {shown.length === 0 ? (
-        <p className="notice">No messages tracked on this device yet.</p>
+        <p className="notice">
+          No messages tracked on this device yet. <Link href="/">Write the first one</Link>
+        </p>
       ) : (
         <ul className="archive">
           {shown.map((item) => {

@@ -5,16 +5,14 @@ import { useEffect, useId, useState } from "react";
 import { AboutYouCard } from "@/components/AboutYouCard";
 import { BriefCard } from "@/components/BriefCard";
 import { ClarifyCard } from "@/components/ClarifyCard";
-import { ModeSwitch } from "@/components/ModeSwitch";
 import { PathSwitch } from "@/components/PathSwitch";
 import { ReceiverPanel } from "@/components/ReceiverPanel";
 import { UnlockProDialog } from "@/components/UnlockProDialog";
 import styles from "@/components/composer.module.css";
 import { ClientError, getJson, postJson } from "@/lib/clientApi";
 import { EXAMPLES } from "@/lib/examples";
-import { formatClarification, limitCopy } from "@/lib/format";
+import { formatClarification, hintLine, limitCopy } from "@/lib/format";
 import { CHANNELS, CHANNEL_LABELS } from "@/lib/labels";
-import { liveParts } from "@/lib/liveLine";
 import { recordsFromGeneration } from "@/lib/persist";
 import { getProKey, getReceivers, getSender, saveOutreachItem, saveReceiver, saveResult, saveSender } from "@/lib/storage";
 import type { Brief, Channel, Mode, Path, ReceiverInput, SavedReceiver, Usage } from "@/lib/types";
@@ -43,8 +41,9 @@ export function Composer({ initialPrompt = "" }: { initialPrompt?: string }) {
   const [questions, setQuestions] = useState<string[]>([]);
   const [brief, setBrief] = useState<Brief | null>(null);
   const [answers, setAnswers] = useState<string[]>([]);
-  const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [moreExamples, setMoreExamples] = useState(false);
+  const [touch, setTouch] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [usage, setUsage] = useState<Usage | null>(null);
   const [unlockOpen, setUnlockOpen] = useState(false);
@@ -62,6 +61,7 @@ export function Composer({ initialPrompt = "" }: { initialPrompt?: string }) {
   useEffect(() => {
     setShowAbout(getSender() === null);
     setSavedReceivers(getReceivers());
+    setTouch(window.matchMedia("(pointer: coarse)").matches);
     void refreshUsage();
   }, []);
 
@@ -167,20 +167,12 @@ export function Composer({ initialPrompt = "" }: { initialPrompt?: string }) {
     }
   }
 
-  const parts = liveParts(raw);
+  const hint = hintLine(raw);
+  const step = stage === "compose" ? 1 : stage === "clarify" ? 2 : 3;
+  const examples = moreExamples ? EXAMPLES : EXAMPLES.slice(0, 3);
 
   return (
     <div className={styles.composer}>
-      {showAbout ? (
-        <AboutYouCard
-          usage={usage}
-          onDone={() => setShowAbout(false)}
-          onSkip={() => {
-            saveSender({ name: "", role: "", organisation: "", links: [], about: "", skills: [] });
-            setShowAbout(false);
-          }}
-        />
-      ) : null}
       <form
         className="card card-feature stack"
         onSubmit={(event) => {
@@ -188,39 +180,62 @@ export function Composer({ initialPrompt = "" }: { initialPrompt?: string }) {
           if (stage === "compose") void clarify();
         }}
       >
-        <div className={styles.toolbar}>
-          <PathSwitch path={path} onChange={setPath} />
-          <ModeSwitch mode={mode} onChange={chooseMode} />
-        </div>
+        <p className="eyebrow step-label">Step {step} of 4</p>
+        <PathSwitch path={path} onChange={setPath} />
         {usage ? (
           <p className="meta">
             {usage.remaining} of {usage.limit} left today
           </p>
         ) : null}
+        <div key={stage} className="stage">
         {stage === "compose" ? (
           <>
-            <label className="field" htmlFor={promptId}>
-              <span>One sentence</span>
-              <textarea
-                id={promptId}
-                value={raw}
-                maxLength={600}
-                placeholder="I want to ask a Dhaka fintech for a summer internship, I know React and Supabase"
-                onChange={(event) => setRaw(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
-                    event.preventDefault();
-                    void clarify();
-                  }
-                }}
-              />
-            </label>
-            <div className="chips" aria-label="Examples">
-              {EXAMPLES.map((example) => (
+            <div className="field-head">
+              <label className="field" htmlFor={promptId}>
+                <span>One sentence</span>
+              </label>
+              <div className="seg plan" role="group" aria-label="Plan">
+                <button type="button" aria-pressed={mode === "free"} onClick={() => chooseMode("free")}>
+                  <span className="dot" />
+                  Free
+                </button>
+                <button type="button" aria-pressed={mode === "pro"} onClick={() => chooseMode("pro")}>
+                  <span className="dot" />
+                  Pro
+                </button>
+              </div>
+            </div>
+            <textarea
+              id={promptId}
+              value={raw}
+              maxLength={600}
+              placeholder="I want to ask a Dhaka fintech for a summer internship, I know React and Supabase"
+              onChange={(event) => setRaw(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+                  event.preventDefault();
+                  void clarify();
+                }
+              }}
+            />
+            <p className="live" aria-live="polite">
+              {hint || "\u00a0"}
+            </p>
+            <div className={styles.actions}>
+              <button type="submit" className="btn btn-primary continue" disabled={busy}>
+                {busy ? <span className="mint-dot" /> : null}
+                Continue <span className="arrow">→</span>
+              </button>
+              {touch ? null : <span className="faint kbd">Ctrl+Enter</span>}
+            </div>
+            <div className="examples" aria-label="Examples">
+              {examples.map((example) => (
                 <button
                   key={example.text}
                   type="button"
-                  className="chip"
+                  className="chip example"
+                  title={example.text}
+                  aria-label={example.text}
                   onClick={() => {
                     setRaw(example.text);
                     setPath(example.path);
@@ -229,19 +244,17 @@ export function Composer({ initialPrompt = "" }: { initialPrompt?: string }) {
                   {example.text}
                 </button>
               ))}
+              <button type="button" className="chip" onClick={() => setMoreExamples((value) => !value)}>
+                {moreExamples ? "Fewer examples" : "More examples"}
+              </button>
             </div>
-            <p className="live" aria-live="polite">
-              {parts ? (
-                <>
-                  This will become a message to a <em>{parts.receiver}</em> about {parts.article} <em>{parts.topic}</em>.
-                </>
-              ) : (
-                "This will become a message once you say who you want to reach."
-              )}
-            </p>
             <label className="field">
               <span>Channel</span>
-              <select value={channel} onChange={(event) => setChannel(event.target.value as Channel | "")}>
+              <select
+                value={channel}
+                data-chosen={channel ? "true" : "false"}
+                onChange={(event) => setChannel(event.target.value as Channel | "")}
+              >
                 <option value="">Ask me if it is missing</option>
                 {CHANNELS.map((item) => (
                   <option key={item} value={item}>
@@ -263,15 +276,9 @@ export function Composer({ initialPrompt = "" }: { initialPrompt?: string }) {
                 <button type="button" className="btn btn-ghost" onClick={() => void clarify()}>
                   Retry
                 </button>
+                {usage?.plan === "free" && error.includes("Pro") ? <a href="/pricing">See Pro</a> : null}
               </p>
             ) : null}
-            <div className={styles.actions}>
-              <button type="submit" className="btn btn-primary" disabled={busy}>
-                {busy ? <span className="mint-dot" /> : null}
-                Continue <span className="arrow">→</span>
-              </button>
-              <span className="faint">Ctrl+Enter</span>
-            </div>
           </>
         ) : null}
         {stage === "clarify" ? (
@@ -292,18 +299,15 @@ export function Composer({ initialPrompt = "" }: { initialPrompt?: string }) {
           <>
             <BriefCard
               brief={brief}
-              editing={editing}
               busy={busy}
               details={questions
                 .map((question, index) => ({ question, answer: answers[index]?.trim() ?? "" }))
                 .filter((item) => item.answer)}
-              onEdit={() => setEditing(true)}
               onChange={setBrief}
               onStartOver={() => {
                 setStage("compose");
                 setQuestions([]);
                 setAnswers([]);
-                setEditing(false);
                 setError(null);
               }}
               onWrite={() => void writeMessage(brief)}
@@ -318,7 +322,18 @@ export function Composer({ initialPrompt = "" }: { initialPrompt?: string }) {
             ) : null}
           </>
         ) : null}
+        </div>
       </form>
+      {showAbout ? (
+        <AboutYouCard
+          usage={usage}
+          onDone={() => setShowAbout(false)}
+          onSkip={() => {
+            saveSender({ name: "", role: "", organisation: "", links: [], about: "", skills: [] });
+            setShowAbout(false);
+          }}
+        />
+      ) : null}
       <UnlockProDialog
         open={unlockOpen}
         onClose={() => setUnlockOpen(false)}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import styles from "@/components/flow.module.css";
 
 const STEPS = [
@@ -74,8 +74,11 @@ const STEPS = [
 ] as const;
 
 export function FlowDemo() {
+  const root = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState(0);
   const [held, setHeld] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [visible, setVisible] = useState(false);
   const [reduce, setReduce] = useState(false);
 
   useEffect(() => {
@@ -87,26 +90,62 @@ export function FlowDemo() {
   }, []);
 
   useEffect(() => {
-    if (reduce || held) return;
+    const node = root.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0.45 });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (reduce || held || paused || !visible) return;
     const timer = window.setInterval(() => {
       setStep((current) => (current + 1) % STEPS.length);
     }, 3400);
     return () => window.clearInterval(timer);
-  }, [reduce, held]);
+  }, [reduce, held, paused, visible]);
+
+  function move(delta: number) {
+    setHeld(true);
+    setStep((current) => {
+      const next = (current + delta + STEPS.length) % STEPS.length;
+      queueMicrotask(() => root.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus());
+      return next;
+    });
+  }
 
   const active = STEPS[step];
 
   return (
-    <div className={styles.layout}>
-      <ol className={styles.steps}>
+    <div
+      ref={root}
+      className={styles.layout}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+    >
+      <div className={styles.steps} role="tablist" aria-label="How a message is made" onKeyDown={(event) => {
+        if (event.key === "ArrowDown" || event.key === "ArrowRight") {
+          event.preventDefault();
+          move(1);
+        }
+        if (event.key === "ArrowUp" || event.key === "ArrowLeft") {
+          event.preventDefault();
+          move(-1);
+        }
+      }}>
         {STEPS.map((item, index) => {
           const on = index === step;
           return (
-            <li key={item.id}>
+            <div key={item.id}>
               <button
                 type="button"
+                role="tab"
+                id={`flow-${item.id}`}
                 className={on ? styles.stepOn : styles.step}
-                aria-current={on ? "step" : undefined}
+                aria-selected={on}
+                tabIndex={on ? 0 : -1}
                 onClick={() => {
                   setHeld(true);
                   setStep(index);
@@ -119,11 +158,11 @@ export function FlowDemo() {
                   <span className={styles.stepDetail}>{item.detail}</span>
                 </span>
               </button>
-            </li>
+            </div>
           );
         })}
-      </ol>
-      <article className={styles.paper} aria-live="polite">
+      </div>
+      <article className={styles.paper} role="tabpanel" aria-labelledby={`flow-${active.id}`}>
         <p className="eyebrow">{active.kicker}</p>
         <div key={active.id} className={styles.sheet}>
           {active.sheet}

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
@@ -24,6 +24,18 @@ export const metadata: Metadata = {
   title: { default: "BartaFlow", template: "%s · BartaFlow" },
   description: "Turn one plain sentence into the outreach message you send yourself. Nothing is sent for you.",
   metadataBase: site ? new URL(site) : undefined,
+  openGraph: {
+    title: "BartaFlow",
+    description: "One sentence. The message to send.",
+    siteName: "BartaFlow",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fbfbfa" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b0d0c" },
+  ],
 };
 
 const themeBoot = `try{var t=localStorage.getItem("barta:v1:theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}`;

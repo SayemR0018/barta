@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 export function ClarifyCard({
   questions,
@@ -16,9 +16,14 @@ export function ClarifyCard({
   onDone: () => void;
 }) {
   const id = useId();
+  const field = useRef<HTMLTextAreaElement>(null);
   const [index, setIndex] = useState(0);
   const last = index >= questions.length - 1;
   const question = questions[index] ?? "";
+
+  useEffect(() => {
+    field.current?.focus();
+  }, [index]);
 
   function advance(skip: boolean) {
     if (skip) onAnswer(index, "");
@@ -28,14 +33,17 @@ export function ClarifyCard({
 
   return (
     <section className="callout" aria-label="Clarification">
-      <p className="eyebrow">
-        Question {index + 1} of {questions.length}
-      </p>
-      <h3>{question}</h3>
+      <div aria-live="polite">
+        <p className="eyebrow">
+          Question {index + 1} of {questions.length}
+        </p>
+        <h3>{question}</h3>
+      </div>
       <p className="muted">One detail makes the message specific. Skip it if you would rather leave a placeholder.</p>
       <label className="field" htmlFor={id}>
         <span>Your answer</span>
         <textarea
+          ref={field}
           id={id}
           value={answers[index] ?? ""}
           maxLength={400}
@@ -43,18 +51,16 @@ export function ClarifyCard({
           onChange={(event) => onAnswer(index, event.target.value)}
         />
       </label>
-      <div className="row" style={{ marginTop: 12 }}>
-        {index > 0 ? (
-          <button type="button" className="btn btn-ghost" onClick={() => setIndex((current) => current - 1)} disabled={busy}>
-            Back
-          </button>
-        ) : null}
+      <div className="action-bar">
+        <button type="button" className="btn btn-ghost" onClick={() => setIndex((current) => Math.max(0, current - 1))} disabled={busy || index === 0}>
+          Back
+        </button>
+        <button type="button" className="btn btn-ghost" onClick={() => advance(true)} disabled={busy}>
+          Skip
+        </button>
         <button type="button" className="btn btn-primary" onClick={() => advance(false)} disabled={busy}>
           {busy ? <span className="mint-dot" /> : null}
           {last ? "Review the brief" : "Next"} <span className="arrow">→</span>
-        </button>
-        <button type="button" className="btn btn-ghost" onClick={() => advance(true)} disabled={busy}>
-          {last ? "Skip this" : "Skip"}
         </button>
       </div>
     </section>

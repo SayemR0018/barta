@@ -51,16 +51,14 @@ export function PricingView() {
         </div>
         {ROWS.map(([feature, free, pro]) => (
           <Fragment key={feature}>
-            <div>{feature}</div>
+            <div className="feature">{feature}</div>
             <div>{free}</div>
             <div>{pro}</div>
           </Fragment>
         ))}
       </div>
       <div className="cta-invert">
-        <span className="watermark" aria-hidden="true">
-          Pro
-        </span>
+        <span className="watermark" aria-hidden="true" />
         <h2>Get Pro</h2>
         <p>{price}. Checkout opens on Stripe. When it succeeds, the key is saved in this browser.</p>
         <div className="row" style={{ marginTop: 16, position: "relative" }}>

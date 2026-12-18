@@ -1,3 +1,23 @@
+import { liveParts } from "@/lib/liveLine";
+import type { Channel, VariantName } from "@/lib/types";
+
+export function hintLine(text: string): string | null {
+  const parts = liveParts(text);
+  if (!parts) return null;
+  return `A message to a ${parts.receiver} about ${parts.article} ${parts.topic}.`;
+}
+
+export function channelWordLimit(channel: Channel, variant: VariantName = "single"): number {
+  if (variant === "short") return 60;
+  if (channel === "email") return 150;
+  return 90;
+}
+
+export function listPlaceholders(body: string): string[] {
+  const found = body.match(/\[[^\[\]\n]{1,80}\]/g) ?? [];
+  return [...new Set(found)];
+}
+
 export function formatWhen(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "midnight UTC";

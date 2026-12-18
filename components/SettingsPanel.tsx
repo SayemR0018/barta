@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AboutYouCard } from "@/components/AboutYouCard";
+import { Dialog } from "@/components/Dialog";
 import { UnlockProDialog } from "@/components/UnlockProDialog";
 import { getJson } from "@/lib/clientApi";
 import { clearAll, exportAll, getProKey, importAll, saveProKey } from "@/lib/storage";
@@ -31,9 +32,11 @@ export function SettingsPanel() {
         <h1>Your data lives in this browser</h1>
         <p className="lede">CV is never stored. Receiver text is kept only when you tick “Save this contact”.</p>
       </header>
-      <AboutYouCard usage={usage} onDone={() => setMessage("Sender profile saved on this device.")} />
-      <section className="card stack">
-        <h3>Pro key</h3>
+      <section className="group">
+        <AboutYouCard usage={usage} onDone={() => setMessage("Sender profile saved on this device.")} />
+      </section>
+      <section className="group stack">
+        <h2>Pro key</h2>
         <p className="muted">{hasKey ? "A key is saved on this device." : "No key is saved on this device."}</p>
         <div className="row">
           <button type="button" className="btn btn-primary" onClick={() => setUnlock(true)}>
@@ -55,9 +58,9 @@ export function SettingsPanel() {
           ) : null}
         </div>
       </section>
-      <section className="card stack">
-        <h3>Backup</h3>
-        <p className="muted">The file includes your Pro key if one is saved. Keep it private.</p>
+      <section className="group stack">
+        <h2>Backup</h2>
+        <p className="muted">This file can contain the Pro key. Keep it private.</p>
         <div className="row">
           <button type="button" className="btn btn-primary" onClick={() => exportAll()}>
             Export
@@ -83,7 +86,17 @@ export function SettingsPanel() {
             />
           </label>
         </div>
-        {confirmClear ? (
+      </section>
+      <section className="group stack">
+        <h2>Danger zone</h2>
+        <button type="button" className="btn btn-ghost" onClick={() => setConfirmClear(true)}>
+          Clear this browser
+        </button>
+      </section>
+      <Dialog open={confirmClear} titleId="clear-title" onClose={() => setConfirmClear(false)}>
+        <div className="card stack">
+          <h2 id="clear-title">Clear this browser?</h2>
+          <p className="muted">Drafts, the sender profile, saved contacts and the Pro key on this device will be removed.</p>
           <div className="row">
             <button
               type="button"
@@ -95,18 +108,14 @@ export function SettingsPanel() {
                 refresh();
               }}
             >
-              Yes, clear everything
+              Clear this browser
             </button>
             <button type="button" className="btn btn-ghost" onClick={() => setConfirmClear(false)}>
               Cancel
             </button>
           </div>
-        ) : (
-          <button type="button" className="btn btn-ghost" onClick={() => setConfirmClear(true)}>
-            Clear all data
-          </button>
-        )}
-      </section>
+        </div>
+      </Dialog>
       {message ? <p className="notice">{message}</p> : null}
       {error ? <p className="error-line">{error}</p> : null}
       <UnlockProDialog

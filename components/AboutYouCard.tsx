@@ -77,7 +77,7 @@ export function AboutYouCard({
   return (
     <section className="card" aria-label="About you">
       <p className="eyebrow">About you</p>
-      <h3>Optional, and only on this device</h3>
+      <p className="row-title">Optional, and only on this device</p>
       <p className="muted">A CV is read once to draft a bio and skill tags. The file and its text are discarded. CV is never stored.</p>
       <div className="stack" style={{ marginTop: 14 }}>
         <label className="field">

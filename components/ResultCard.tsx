@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { VariantTabs } from "@/components/VariantTabs";
 import { ClientError, getJson, postJson } from "@/lib/clientApi";
-import { formatWhen, limitCopy } from "@/lib/format";
+import { channelWordLimit, formatWhen, limitCopy, listPlaceholders } from "@/lib/format";
 import { CHANNELS, CHANNEL_LABELS, TONES, TONE_LABELS } from "@/lib/labels";
 import { mailtoLink, whatsappLink, wordCount } from "@/lib/links";
 import { getOutreach, getResult, getSender, saveOutreachItem, saveResult } from "@/lib/storage";
@@ -29,6 +29,7 @@ export function ResultView({ id }: { id: string }) {
   const [sent, setSent] = useState(false);
   const [followDate, setFollowDate] = useState(plusDays(3));
   const [previewChannel, setPreviewChannel] = useState<Channel | null>(null);
+  const bodyRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     const found = getResult(id);
@@ -45,9 +46,13 @@ export function ResultView({ id }: { id: string }) {
 
   if (result === undefined) {
     return (
-      <p className="row">
-        <span className="mint-dot" /> Loading
-      </p>
+      <div className="stack" aria-busy="true" aria-live="polite">
+        <p className="row">
+          <span className="mint-dot" /> Preparing
+        </p>
+        <div className="skeleton tall" />
+        <div className="skeleton short" />
+      </div>
     );
   }
   if (!result) {
@@ -170,6 +175,16 @@ export function ResultView({ id }: { id: string }) {
   }
 
   const paragraphs = (variant?.body ?? "").split(/\n\n/);
+  const tokens = listPlaceholders(variant?.body ?? "");
+
+  function jumpTo(token: string) {
+    const field = bodyRef.current;
+    if (!field) return;
+    const at = field.value.indexOf(token);
+    if (at < 0) return;
+    field.focus();
+    field.setSelectionRange(at, at + token.length);
+  }
 
   return (
     <article className="card card-feature stack">
@@ -178,7 +193,10 @@ export function ResultView({ id }: { id: string }) {
           <i />
           {result.mode === "pro" ? "Pro" : "Free"}
         </span>
-        <p className="meta">{wordCount(variant?.body ?? "")} words</p>
+        <p className="eyebrow step-label">Step 4 of 4</p>
+        <p className="meta">
+          {wordCount(variant?.body ?? "")} / {channelWordLimit(viewing, variant?.variant ?? "single")} words
+        </p>
       </div>
       <VariantTabs variants={result.variants} active={variant?.variant ?? active} onChange={setActive} />
       <div className="seg" role="tablist" aria-label="Channel">
@@ -210,8 +228,37 @@ export function ResultView({ id }: { id: string }) {
       ) : null}
       <label className="field">
         <span>Message</span>
-        <textarea className="message" value={variant?.body ?? ""} onChange={(event) => updateBody(event.target.value)} />
+        <div className="editor">
+          <div className="editor-back" aria-hidden="true">
+            {(variant?.body ?? "").split(/(\[[^\[\]\n]{1,80}\])/g).map((part, index) =>
+              part.startsWith("[") && part.endsWith("]") ? (
+                <mark className="ph" key={`${part}-${index}`}>
+                  {part}
+                </mark>
+              ) : (
+                <span key={`${index}-${part.slice(0, 8)}`}>{part}</span>
+              ),
+            )}
+          </div>
+          <textarea
+            ref={bodyRef}
+            className="message"
+            value={variant?.body ?? ""}
+            aria-label="Message"
+            onChange={(event) => updateBody(event.target.value)}
+          />
+        </div>
       </label>
+      {tokens.length > 0 ? (
+        <p className="muted">
+          {tokens.length} {tokens.length === 1 ? "placeholder" : "placeholders"} still to fill{" "}
+          {tokens.map((token) => (
+            <button key={token} type="button" className="chip" onClick={() => jumpTo(token)}>
+              {token}
+            </button>
+          ))}
+        </p>
+      ) : null}
       {result.mode === "pro" ? (
         <div className="row">
           {paragraphs.map((paragraph, index) =>
@@ -265,18 +312,20 @@ export function ResultView({ id }: { id: string }) {
         </div>
       ) : null}
       {result.followups.length > 0 ? (
-        <div className="stack">
-          <p className="meta">Follow-ups</p>
-          {result.followups.map((item) => (
-            <div key={item.day} className="notice">
-              <p className="meta">Day {item.day}</p>
-              <p className="message">{item.body}</p>
-              <button type="button" className="btn btn-ghost" onClick={() => void copyText(item.body)}>
-                Copy follow-up
-              </button>
-            </div>
-          ))}
-        </div>
+        <details className="notice">
+          <summary>Follow-ups</summary>
+          <div className="stack" style={{ marginTop: 12 }}>
+            {result.followups.map((item) => (
+              <div key={item.day}>
+                <p className="meta">Day {item.day}</p>
+                <p className="message">{item.body}</p>
+                <button type="button" className="btn btn-ghost" onClick={() => void copyText(item.body)}>
+                  Copy
+                </button>
+              </div>
+            ))}
+          </div>
+        </details>
       ) : null}
       {result.whyThisWorks ? (
         <aside className="callout">
@@ -301,10 +350,13 @@ export function ResultView({ id }: { id: string }) {
           </button>
         </p>
       ) : null}
+      <p className="sr" aria-live="polite">
+        {notice ?? ""}
+      </p>
       {notice ? <p className="notice">{notice}</p> : null}
-      <div className="row">
+      <div className="result-actions row">
         <button type="button" className="btn btn-primary" onClick={() => void copyText(variant?.body ?? "")}>
-          Copy
+          {notice === "Copied." ? "Copied" : "Copy"}
         </button>
         {mail ? (
           <a className="btn btn-ghost" href={mail}>
@@ -324,11 +376,14 @@ export function ResultView({ id }: { id: string }) {
             Copy for WhatsApp
           </button>
         )}
-        <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => void regenerate({})}>
-          {busy ? <span className="mint-dot" /> : null}
-          Regenerate
+        <button type="button" className="btn btn-ghost" onClick={markSent} disabled={sent}>
+          {sent ? "Saved" : "I sent it"}
         </button>
       </div>
+      <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => void regenerate({})}>
+        {busy ? <span className="mint-dot" /> : null}
+        Regenerate
+      </button>
       {result.mode === "pro" ? (
         <p className="faint">Regenerate uses the brief saved on this device. The receiver paste was not kept.</p>
       ) : null}
@@ -337,19 +392,12 @@ export function ResultView({ id }: { id: string }) {
           <p>
             Saved in Outreach. <Link href="/outreach">Open the tracker</Link>
           </p>
-        ) : (
-          <>
-            {result.mode === "pro" ? (
-              <label className="field">
-                <span>Follow up on</span>
-                <input type="date" value={followDate} onChange={(event) => setFollowDate(event.target.value)} />
-              </label>
-            ) : null}
-            <button type="button" className="btn btn-primary" onClick={markSent}>
-              I sent it
-            </button>
-          </>
-        )}
+        ) : result.mode === "pro" ? (
+          <label className="field">
+            <span>Follow up on</span>
+            <input type="date" value={followDate} onChange={(event) => setFollowDate(event.target.value)} />
+          </label>
+        ) : null}
         <p className="faint">Nothing is sent for you. {usage ? `${usage.remaining} left today` : null}</p>
         {usage?.resetsAt ? <p className="faint">Resets {formatWhen(usage.resetsAt)}</p> : null}
       </div>

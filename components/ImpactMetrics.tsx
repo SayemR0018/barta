@@ -36,21 +36,23 @@ export function ImpactMetrics() {
       <div className="hairline metrics">
         <article className="metric">
           <p className="meta">Messages sent</p>
-          <p className="metric-num">{impact.sent}</p>
+          <p className="metric-num">{items.length === 0 ? "—" : impact.sent}</p>
         </article>
         <article className="metric">
           <p className="meta">Replies</p>
-          <p className="metric-num">{impact.replies}</p>
+          <p className="metric-num">{items.length === 0 ? "—" : impact.replies}</p>
         </article>
         <article className="metric">
           <p className="meta">Reply rate</p>
-          <p className="metric-num">{impact.replyRate}%</p>
+          <p className="metric-num">{impact.sent === 0 ? "—" : `${impact.replyRate}%`}</p>
         </article>
       </div>
       <section className="block stack">
         <h2>Intentions in motion</h2>
         {impact.intentions.length === 0 ? (
-          <p className="notice">Send a message and mark what happens. Impact is counted on this device.</p>
+          <p className="notice">
+            Nothing counted yet. <Link href="/">Write a message</Link>, then mark what happens.
+          </p>
         ) : (
           <div className="cloud" aria-label="Intentions">
             {impact.intentions.map((item) => (
@@ -73,29 +75,26 @@ export function ImpactMetrics() {
           </ul>
         </section>
       ) : null}
-      <section className="block stack">
+      {items.length > 0 ? <section className="block stack">
         <h2>Log</h2>
-        <div className="timeline">
+        <ul className="archive">
           {impact.log.map((item) => {
             const last = item.events[item.events.length - 1];
             return (
-              <div className="tl-row" key={item.id}>
-                <div className="tl-label">{last ? formatWhen(last.at) : ""}</div>
-                <div className="tl-rail">
-                  <div className="tl-node" />
-                </div>
-                <div className="stack">
-                  <p className="row-title">{item.title}</p>
-                  <p className="meta">{STATUS_LABELS[item.status]}</p>
+              <li key={item.id} className="archive-row">
+                <p className="row-title">{item.title}</p>
+                <p className="row-meta">
+                  <span className="meta">{STATUS_LABELS[item.status]}</span>
+                  {last ? <span className="meta">{formatWhen(last.at)}</span> : null}
                   <Link className="link-chip" href={`/result/${item.resultId}`}>
-                    <span aria-hidden="true">↗</span> Open message
+                    Open message
                   </Link>
-                </div>
-              </div>
+                </p>
+              </li>
             );
           })}
-        </div>
-      </section>
+        </ul>
+      </section> : null}
     </div>
   );
 }

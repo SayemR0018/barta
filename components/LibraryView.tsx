@@ -52,7 +52,9 @@ export function LibraryView() {
         ))}
       </div>
       {filtered.length === 0 ? (
-        <p className="notice">Messages you write will gather here.</p>
+        <p className="notice">
+          Nothing saved on this device yet. <Link href="/">Write a message</Link>
+        </p>
       ) : (
         <ul className="archive">
           {filtered.map((item) => (

@@ -5,19 +5,17 @@ import type { Brief, ReceiverType } from "@/lib/types";
 
 export function BriefCard({
   brief,
-  editing,
   busy,
   details,
-  onEdit,
   onChange,
   onStartOver,
   onWrite,
 }: {
   brief: Brief;
-  editing: boolean;
+  editing?: boolean;
   busy: boolean;
   details?: { question: string; answer: string }[];
-  onEdit: () => void;
+  onEdit?: () => void;
   onChange: (brief: Brief) => void;
   onStartOver: () => void;
   onWrite: () => void;
@@ -31,102 +29,73 @@ export function BriefCard({
       <div className="stack" style={{ marginTop: 16 }}>
         <label className="field">
           <span>Goal</span>
-          {editing ? (
-            <input value={brief.goal} onChange={(event) => onChange({ ...brief, goal: event.target.value })} />
-          ) : (
-            <p>{brief.goal}</p>
-          )}
+          <input value={brief.goal} onChange={(event) => onChange({ ...brief, goal: event.target.value })} />
         </label>
-        <div className="row">
+        <div className="brief-grid">
           <label className="field">
             <span>Receiver</span>
-            {editing ? (
-              <select
-                value={brief.receiverType}
-                onChange={(event) => onChange({ ...brief, receiverType: event.target.value as ReceiverType })}
-              >
-                {(["person", "company", "team", "unknown"] as const).map((item) => (
-                  <option key={item} value={item}>
-                    {item}
-                  </option>
-                ))}
-              </select>
-            ) : (
-              <p>{brief.receiverType}</p>
-            )}
+            <select
+              value={brief.receiverType}
+              onChange={(event) => onChange({ ...brief, receiverType: event.target.value as ReceiverType })}
+            >
+              {(["person", "company", "team", "unknown"] as const).map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
+            </select>
           </label>
           <label className="field">
             <span>Intention</span>
-            {editing ? (
-              <select
-                value={brief.intent}
-                onChange={(event) => onChange({ ...brief, intent: event.target.value as Brief["intent"] })}
-              >
-                {INTENTS.map((item) => (
-                  <option key={item} value={item}>
-                    {INTENT_LABELS[item]}
-                  </option>
-                ))}
-              </select>
-            ) : (
-              <p>{INTENT_LABELS[brief.intent]}</p>
-            )}
+            <select value={brief.intent} onChange={(event) => onChange({ ...brief, intent: event.target.value as Brief["intent"] })}>
+              {INTENTS.map((item) => (
+                <option key={item} value={item}>
+                  {INTENT_LABELS[item]}
+                </option>
+              ))}
+            </select>
           </label>
           <label className="field">
             <span>Tone</span>
-            {editing ? (
-              <select
-                value={brief.tone}
-                onChange={(event) => onChange({ ...brief, tone: event.target.value as Brief["tone"] })}
-              >
-                {TONES.map((item) => (
-                  <option key={item} value={item}>
-                    {TONE_LABELS[item]}
-                  </option>
-                ))}
-              </select>
-            ) : (
-              <p>{TONE_LABELS[brief.tone]}</p>
-            )}
+            <select value={brief.tone} onChange={(event) => onChange({ ...brief, tone: event.target.value as Brief["tone"] })}>
+              {TONES.map((item) => (
+                <option key={item} value={item}>
+                  {TONE_LABELS[item]}
+                </option>
+              ))}
+            </select>
           </label>
           <label className="field">
             <span>Channel</span>
-            {editing ? (
-              <select
-                value={brief.channel}
-                onChange={(event) => onChange({ ...brief, channel: event.target.value as Brief["channel"] })}
-              >
-                {CHANNELS.map((item) => (
-                  <option key={item} value={item}>
-                    {CHANNEL_LABELS[item]}
-                  </option>
-                ))}
-              </select>
-            ) : (
-              <p>{CHANNEL_LABELS[brief.channel]}</p>
-            )}
+            <select value={brief.channel} onChange={(event) => onChange({ ...brief, channel: event.target.value as Brief["channel"] })}>
+              {CHANNELS.map((item) => (
+                <option key={item} value={item}>
+                  {CHANNEL_LABELS[item]}
+                </option>
+              ))}
+            </select>
           </label>
         </div>
-        <div>
-          <p className="meta">Sender strengths</p>
-          {editing ? (
-            <textarea
-              value={brief.senderStrengths.join("\n")}
-              onChange={(event) =>
-                onChange({
-                  ...brief,
-                  senderStrengths: event.target.value
-                    .split("\n")
-                    .map((line) => line.trim())
-                    .filter(Boolean)
-                    .slice(0, 4),
-                })
-              }
-            />
-          ) : (
-            <p>{brief.senderStrengths.join(" · ") || "None confirmed yet."}</p>
-          )}
-        </div>
+        <label className="field">
+          <span>Sender strengths</span>
+          <textarea
+            value={brief.senderStrengths.join("\n")}
+            onChange={(event) =>
+              onChange({
+                ...brief,
+                senderStrengths: event.target.value
+                  .split("\n")
+                  .map((line) => line.trim())
+                  .filter(Boolean)
+                  .slice(0, 4),
+              })
+            }
+          />
+        </label>
+        <label className="field">
+          <span>Ask</span>
+          <textarea value={brief.ask} onChange={(event) => onChange({ ...brief, ask: event.target.value })} />
+        </label>
         {brief.hooks.length > 0 ? (
           <div>
             <p className="meta">Receiver hooks</p>
@@ -139,9 +108,8 @@ export function BriefCard({
             </ul>
           </div>
         ) : null}
-        <p className="muted">Ask: {brief.ask}</p>
         {details && details.length > 0 ? (
-          <div className="stack">
+          <div className="callout stack">
             <p className="meta">Details you added</p>
             {details.map((item) => (
               <p key={item.question}>
@@ -153,10 +121,7 @@ export function BriefCard({
           </div>
         ) : null}
       </div>
-      <div className="row" style={{ marginTop: 16 }}>
-        <button type="button" className="btn btn-ghost" onClick={onEdit}>
-          Edit
-        </button>
+      <div className="action-bar brief-actions">
         <button type="button" className="btn btn-ghost" onClick={onStartOver}>
           Start over
         </button>
