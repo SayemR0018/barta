@@ -44,6 +44,18 @@ A public URL must be `https`. Local, private and link-local addresses are blocke
 
 Switching the channel tab does not spend a generation until the visitor asks to rewrite for that channel. The theme toggle sets `data-theme` and stores `barta:v1:theme`. When no choice is stored, the palette follows `prefers-color-scheme`. Clearing data also clears the stored theme.
 
+## Frontend pass, December 2026
+
+Baseline before any UI edit, on Node 24.16.0: `npm run lint` passed, `npm test` passed (32 tests), `npm run build` passed. An existing `.env.local` was left in place so the OpenAI key was not overwritten. `.env.example` was not copied over it.
+
+Playwright screenshots on Windows are written to `C:\tmp\ui-audit` (Node resolves `/tmp` on this machine to that path). Findings stayed out of the repo, in `findings.md` beside those shots.
+
+The audit confirmed the crowded composer, the six disabled Pro fields, the wrapping header at 360px, the repeated home sections, the static helper line, and the Ctrl+Enter hint. The product name in the UI was already BartaFlow, so it was not renamed. The repository, the Vercel host and the `BARTA-` key prefix stay as they are.
+
+Continue sits directly under the sentence so it is on the first screen. Examples, channel and the receiver card follow it. Free shows one dark card instead of disabled fields. The “What stays with you” block was removed because it repeated the trust strip and the four-step panel. The first-run “About you” card sits under the composer so it does not push Continue down.
+
+Lighthouse mobile on the production build of `/`, after the contrast and heading fixes: Performance 99, Accessibility 100, Best Practices 100, CLS 0.0003. A pass taken before those two fixes scored 98, 95 and 100. There is no Lighthouse number from the UI that was live before this pass.
+
 ## Design tokens
 
 Dark `--dev` and `--study` use the readable green and ink already described for dark mode, because the prompt left those two unspecified. The halo on a status pill is an outline, not a box shadow. `#1fff93` is used for the signal dot, the brand button and the low-opacity watermark. Readable green text uses `--brand-text`. Geist is loaded with `next/font/local` from the `geist` package so the files are self-hosted.

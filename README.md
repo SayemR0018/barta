@@ -226,6 +226,10 @@ node scripts/keygen.mjs --days 30 --count 5 --label "batch-1"
 
 A key looks like `BARTA-<payload>.<signature>`. Put an id in `REVOKED_KEY_IDS` to reject it. The visitor pastes the key on Pricing, Checkout, or Settings. The server checks the signature, expiry, and revocation list on every Pro request.
 
+## Working with coding agents
+
+Read [AGENTS.md](AGENTS.md) before changing this repo. It lists the commands, the hard rules, and what “done” means.
+
 ## Deploy on Vercel
 
 The app is a Next.js 15 App Router project. Vercel detects it with no extra config. API routes use the Node.js runtime, not Edge. Clarify, generate, and CV routes allow 60 seconds, which covers the 30 second model timeout. Checkout and the Stripe webhook allow 30 seconds.
